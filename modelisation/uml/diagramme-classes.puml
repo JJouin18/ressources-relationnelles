@@ -1,0 +1,204 @@
+@startuml diagramme_classes
+' (RE)Sources Relationnelles - Diagramme de classes
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 60
+skinparam ranksep 70
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classFontStyle bold
+skinparam class {
+  BackgroundColor #FFFBE6
+  BorderColor #333333
+  HeaderBackgroundColor #9FD3D6
+  AttributeFontColor #222222
+  ArrowColor #444444
+}
+skinparam enum {
+  BackgroundColor #F4F4F4
+  HeaderBackgroundColor #DDDDDD
+}
+hide circle
+
+' ===== Classes =====
+class Utilisateur {
+  - id : Long
+  - email : String
+  - motDePasse : String
+  - pseudo : String
+  - departement : String
+  - actif : boolean
+  - emailVerifie : boolean
+  - dateCreation : LocalDateTime
+  + verifierEmail() : void
+  + desactiver() : void
+  + aLeRole(role : Role) : boolean
+}
+
+class Role {
+  - id : Long
+  - libelle : String
+}
+
+class Ressource {
+  - id : Long
+  - titre : String
+  - contenu : String
+  - langue : String
+  - visibilite : Visibilite
+  - statut : StatutRessource
+  - motifRefus : String
+  - dateCreation : LocalDateTime
+  - datePublication : LocalDateTime
+  + soumettre() : void
+  + valider(moderateur : Utilisateur) : void
+  + refuser(moderateur : Utilisateur, motif : String) : void
+  + suspendre() : void
+  + partagerAvec(citoyen : Utilisateur) : void
+  + traduire(langue : String) : Ressource
+}
+
+class Categorie {
+  - id : Long
+  - nom : String
+  - active : boolean
+  + activer() : void
+  + desactiver() : void
+}
+
+class TypeRessource {
+  - id : Long
+  - libelle : String
+}
+
+class TypeRelation {
+  - id : Long
+  - libelle : String
+}
+
+class Commentaire {
+  - id : Long
+  - contenu : String
+  - dateCommentaire : LocalDateTime
+  - statutModeration : StatutModeration
+  + repondre(auteur : Utilisateur, texte : String) : Commentaire
+  + masquer() : void
+}
+
+class Activite {
+  - id : Long
+  - dateDebut : LocalDateTime
+  - statut : StatutActivite
+  + inviter(citoyen : Utilisateur) : void
+  + envoyerMessage(auteur : Utilisateur, texte : String) : Message
+  + terminer() : void
+}
+
+class Message {
+  - id : Long
+  - contenu : String
+  - dateEnvoi : LocalDateTime
+}
+
+class Evenement {
+  - id : Long
+  - type : TypeEvenement
+  - dateEvenement : LocalDateTime
+  - departement : String
+}
+
+' Classes issues des associations porteuses du MCD
+class Progression #back:EEF6F6;header:CDE7E8 {
+  - favori : boolean
+  - exploitee : boolean
+  - miseDeCote : boolean
+  - dateMaj : LocalDateTime
+  + basculerFavori() : void
+}
+
+class Participation #back:EEF6F6;header:CDE7E8 {
+  - statutInvitation : StatutInvitation
+  - dateInvitation : LocalDateTime
+  + accepter() : void
+  + refuser() : void
+}
+
+class Signalement #back:EEF6F6;header:CDE7E8 {
+  - motif : String
+  - dateSignalement : LocalDateTime
+}
+
+' ===== Énumérations =====
+enum Visibilite #back:F4F4F4;header:DDDDDD {
+  PRIVEE
+  PARTAGEE
+  PUBLIQUE
+}
+enum StatutRessource #back:F4F4F4;header:DDDDDD {
+  BROUILLON
+  EN_ATTENTE
+  PUBLIEE
+  REFUSEE
+  SUSPENDUE
+}
+enum StatutModeration #back:F4F4F4;header:DDDDDD {
+  PUBLIE
+  MASQUE
+  SUPPRIME
+}
+enum StatutActivite #back:F4F4F4;header:DDDDDD {
+  EN_COURS
+  TERMINEE
+}
+enum StatutInvitation #back:F4F4F4;header:DDDDDD {
+  EN_ATTENTE
+  ACCEPTEE
+  REFUSEE
+}
+enum TypeEvenement #back:F4F4F4;header:DDDDDD {
+  CONSULTATION
+  CREATION
+  RECHERCHE
+  EXPORT
+}
+
+' ===== Associations =====
+Utilisateur "0..*" -- "1" Role : possède >
+
+Utilisateur "1" -- "0..*" Ressource : auteur >
+Utilisateur "0..1" -- "0..*" Ressource : validateur >
+Utilisateur "0..*" -- "0..*" Ressource : partagée avec <
+
+Ressource "0..*" -- "1" Categorie : appartient >
+Ressource "0..*" -- "1" TypeRessource : est de type >
+Ressource "0..*" -- "1..*" TypeRelation : concerne >
+Ressource "0..*" -- "0..1" Ressource : traduction de >
+
+Ressource "1" *-- "0..*" Commentaire
+Utilisateur "1" -- "0..*" Commentaire : auteur >
+Commentaire "0..*" -- "0..1" Commentaire : répond à >
+
+Utilisateur "1" -- "0..*" Activite : organisateur >
+Activite "0..*" -- "1" Ressource : s'appuie sur >
+Activite "1" *-- "0..*" Message
+Utilisateur "1" -- "0..*" Message : auteur >
+
+Evenement "0..*" -- "0..1" Ressource : concerne >
+
+' Associations porteuses -> classes
+Utilisateur "1" -- "0..*" Progression
+Progression "0..*" -- "1" Ressource
+Utilisateur "1" -- "0..*" Participation
+Participation "0..*" -- "1" Activite
+Utilisateur "1" -- "0..*" Signalement
+Signalement "0..*" -- "1" Commentaire
+
+' Énumérations regroupées en bas
+Message -[hidden]down- Visibilite
+Visibilite -[hidden]right- StatutRessource
+StatutRessource -[hidden]right- StatutModeration
+StatutModeration -[hidden]right- StatutActivite
+StatutActivite -[hidden]right- StatutInvitation
+StatutInvitation -[hidden]right- TypeEvenement
+
+@enduml
