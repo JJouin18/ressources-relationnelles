@@ -17,8 +17,9 @@ Novembre 2026.
 
 | Couche | Technologie |
 | --- | --- |
-| Front-end | HTML, CSS, JavaScript (PWA) |
-| API | Java, Spring Boot, Spring Data JPA |
+| Front web (Front-Office et Back-Office) | Spring MVC, vues Thymeleaf, HTML, CSS, JavaScript |
+| Application mobile (citoyens) | React Native avec Expo (Android et iOS) |
+| Back-end et API REST JSON | Java, Spring Boot, Spring Security, Spring Data JPA |
 | Base de données | PostgreSQL 16 |
 
 ## Organisation du dépôt
@@ -35,10 +36,27 @@ docs/
 modelisation/
   uml/              sources PlantUML et draw.io du diagramme de classes
   merise/           script SQL PostgreSQL du MLD
-backend/            API Java Spring Boot (bloc 2)
-frontend/           application web (bloc 2)
+backend/            application Spring Boot : vues web Thymeleaf et API REST JSON (bloc 2)
+frontend/           ressources statiques du web : CSS, JS, images (bloc 2)
+mobile/             application mobile React Native / Expo (bloc 2)
 database/           scripts SQL PostgreSQL (bloc 2)
 ```
+
+## Évolution au bloc 2 : de la PWA à React Native
+
+Au bloc 1, la version mobile était prévue en PWA, avec le même code que le web. Pour le bloc 2, nous la remplaçons par une application **React Native (Expo)** :
+
+- **Une vraie application pensée « Mobile First ».** Le cahier des charges du ministère demande que l'application mobile « ne représente pas une simple adaptation du contenu desktop ». React Native impose des écrans et une navigation propres au mobile (onglets, piles d'écrans, gestes).
+- **Le respect des règles de la plateforme.** Les composants sont natifs Android et iOS, la navigation suit React Navigation, et l'accessibilité passe par `accessibilityLabel` et `accessibilityRole`.
+- **Un seul back-end.** L'application mobile consomme l'API REST JSON (`/api/...`) du même back Spring Boot. Les règles métier, la sécurité et les données ne sont donc pas dupliquées.
+- **Un périmètre mobile ciblé sur le citoyen**, comme prévu au bloc 1 : consulter et filtrer les ressources, créer un compte et se connecter, gérer ses favoris et sa progression, commenter. Le Back-Office reste uniquement sur le web.
+- **Le web reste en Spring MVC avec Thymeleaf** : un MVC complet côté serveur (contrôleurs, modèles JPA, vues Thymeleaf), rendu en HTML, léger et plus simple à rendre conforme au RGAA.
+
+Côté back, cela donne deux familles de contrôleurs :
+- des `@Controller`, qui renvoient des vues Thymeleaf pour le site web ;
+- des `@RestController` sous `/api`, qui renvoient du JSON pour l'application mobile (authentification par jeton JWT).
+
+Les schémas `docs/05-architecture/architecture.jpg` et `architecture-mvc.png` ont été mis à jour en conséquence. Le cahier des charges et le support de soutenance du bloc 1 (`docs/livrables/`) restent dans leur version rendue.
 
 ## Régénérer les diagrammes
 
@@ -52,5 +70,5 @@ psql -d ressources_relationnelles -f modelisation/merise/mld.sql
 
 ## Suite
 
-- Bloc 2 : développement de l'application, cahier de tests.
+- Bloc 2 : développement de l'application web (Spring MVC et Thymeleaf), de l'application mobile (React Native avec Expo) et de l'API REST, plan et cahier de tests, PV de recette.
 - Bloc 3 : déploiement, maintenance et plan de sécurisation.
